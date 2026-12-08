@@ -8,6 +8,13 @@
  *    空文字のままの項目は、サイト上で自動的に非表示になります。
  */
 export const site = {
+  /**
+   * デモ（提案用）モード
+   * true の間は：検索エンジンに載せない／画面に「提案用デモ」の表示を出す／住所を町名までにする
+   * オーナー様のOKが出て本番公開するときに false にしてください。
+   */
+  isDemo: true,
+
   /** 正式店名 */
   name: "やきとり 箔",
   nameKana: "やきとり はく",
@@ -28,7 +35,7 @@ export const site = {
   postalCode: "350-0043",
   region: "埼玉県",
   locality: "川越市",
-  street: "新富町1丁目XX", // TODO: 番地・建物名まで正確に
+  street: "新富町", // TODO: 本番公開時は番地・建物名まで正確に（例: "新富町1-2-3 ○○ビル1F"）
   /** 例: "049-000-0000"。空なら電話ボタンを非表示 */
   tel: "", // TODO
   /** 例: "本川越駅より徒歩3分"。空なら非表示 */
@@ -56,7 +63,9 @@ export const site = {
   mapQuery: "やきとり 箔 川越 新富町",
 };
 
-export const fullAddress = `〒${site.postalCode} ${site.region}${site.locality}${site.street}`;
+export const fullAddress = site.isDemo
+  ? `${site.region}${site.locality}${site.street}`
+  : `〒${site.postalCode} ${site.region}${site.locality}${site.street}`;
 export const telHref = site.tel ? `tel:${site.tel.replace(/[^0-9+]/g, "")}` : "";
 export const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapQuery)}`;
 export const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&hl=ja&z=17&output=embed`;
