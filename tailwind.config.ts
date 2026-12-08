@@ -73,8 +73,10 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ['Zen Old Mincho', 'serif'],
-        sans: ['Noto Sans JP', 'sans-serif'],
+        serif: ['var(--font-zen)', '"Hiragino Mincho ProN"', '"Yu Mincho"', 'serif'],
+        sans: ['var(--font-noto)', '"Hiragino Sans"', '"Yu Gothic"', 'sans-serif'],
+        display: ['var(--font-yuji)', 'var(--font-zen)', 'serif'],
+        en: ['var(--font-cormorant)', 'serif'],
       },
       keyframes: {
         'accordion-down': {
