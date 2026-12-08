@@ -1,95 +1,129 @@
 "use client";
 
+import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
+import { Instagram } from "lucide-react";
+import { site, fullAddress, navItems, telHref } from "@/lib/site";
+import { ReserveButton } from "@/components/common/ReserveButton";
 
-/**
- * ClosingSection
- * ページ末尾で覗き穴が閉じていく演出 + CTA + Footer統合セクション
- */
+/** Closing：最後のひと押し（予約）＋フッター */
 export default function ClosingSection() {
   const sectionRef = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-
-  // scale → MotionValue<number>
-  const maskScale = useTransform(scrollYProgress, [0, 1], [1, 0]);
-
-  // ✅ MotionValueを適切に変換してCSS値にする
-  const maskSizeValue = useTransform(maskScale, (value) => `${value * 180}%`);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end end"] });
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.15, 1]);
+  const bgOpacity = useTransform(scrollYProgress, [0, 0.6], [0.2, 0.55]);
 
   return (
-    <section ref={sectionRef} className="relative w-full min-h-[140svh] bg-black overflow-hidden">
-
-      {/* ✅ マスクする背景画像 */}
+    <section ref={sectionRef} id="reservation" className="relative overflow-hidden bg-black">
       <motion.div
         aria-hidden
         className="absolute inset-0"
         style={{
-          backgroundImage: "url('/images/kannbann.png')",
+          backgroundImage: "url('/images/kannbann.webp')",
           backgroundSize: "cover",
           backgroundPosition: "center",
-          WebkitMaskImage: `radial-gradient(circle at center, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 70%)`,
-          maskImage: `radial-gradient(circle at center, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 70%)`,
-
-          // ✅ useMotionTemplate を適用
-          WebkitMaskSize: maskSizeValue,
-          maskSize: maskSizeValue,
+          scale: bgScale,
+          opacity: bgOpacity,
+          WebkitMaskImage: "radial-gradient(ellipse at center, #000 35%, transparent 75%)",
+          maskImage: "radial-gradient(ellipse at center, #000 35%, transparent 75%)",
         }}
       />
 
-      {/* 黒フェード（雰囲気キープ） */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/70 to-black" />
-
-      {/* CTAテキスト */}
-      <div className="relative z-10 max-w-5xl mx-auto px-6 md:px-12 py-40 text-center">
+      <div className="relative z-10 mx-auto max-w-4xl px-6 pt-36 pb-28 md:pt-48 md:pb-36 text-center">
+        <motion.p
+          className="font-en text-sm tracking-[0.45em] text-kinpakuSoft/70"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.2 }}
+        >
+          RESERVATION
+        </motion.p>
         <motion.h2
-          className="text-3xl md:text-4xl font-serif text-[#d8c289] tracking-widest"
-          style={{ fontFamily: "Yuji Syuku, serif" }}
+          className="mt-5 font-serif text-[26px] md:text-[40px] leading-[1.8] tracking-[0.16em] text-gold-gradient"
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 1.0, ease: "easeOut" }}
+          transition={{ duration: 1.1, ease: "easeOut" }}
         >
-          ご予約・お問い合わせはお気軽に。
+          今宵、炭火の前で
+          <br className="md:hidden" />
+          お待ちしております。
         </motion.h2>
-
         <motion.p
-          className="mt-4 text-warmwhite/80 font-serif"
-          initial={{ opacity: 0, y: 18 }}
+          className="mt-6 text-[14px] md:text-[15px] leading-[2.1] text-warmwhite/75"
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
+          transition={{ duration: 1, delay: 0.15 }}
         >
-          静謐な時間とともに、心を尽くしたおもてなしをご用意しております。
+          お席に限りがございますので、ご予約がおすすめです。
+          <br />
+          Webからのご予約も承っております。
         </motion.p>
-
-        {/* CTAボタン */}
-        <motion.a
-          href="https://www.hotpepper.jp/index.html"
-          target="_blank"
-          className="inline-block mt-10 border border-[#d8c289]/60 text-[#d8c289]
-            px-10 py-4 rounded-full hover:bg-[#d8c289]/15 transition-all tracking-widest"
-          style={{ fontFamily: "Yuji Syuku, serif" }}
-          initial={{ opacity: 0, y: 18 }}
+        <motion.div
+          className="mt-10 flex flex-col items-center gap-4"
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.9, ease: "easeOut", delay: 0.2 }}
+          transition={{ duration: 1, delay: 0.3 }}
         >
-          ご予約はこちら
-        </motion.a>
+          <ReserveButton size="lg" />
+          {telHref && (
+            <a href={telHref} className="font-serif text-lg tracking-[0.2em] text-warmwhite/85 hover:text-kinpakuSoft">
+              TEL {site.tel}
+            </a>
+          )}
+        </motion.div>
       </div>
 
-      {/* Footer情報 */}
-      <div className="relative z-10 text-center pb-14 text-warmwhite/60 tracking-wide font-serif">
-        <p className="text-warmwhite text-lg">焼鳥はく 川越</p>
-        <p className="text-sm">〒350-0043 埼玉県川越市新富町1丁目XX</p>
-        <p className="text-sm">営業時間：17:00〜23:00（L.O.22:30）／定休日：月曜日・第二火曜日</p>
-        <p className="mt-6 opacity-60 text-xs">© 2025 焼鳥はく Kawagoe. All Rights Reserved.</p>
-      </div>
-
+      {/* Footer */}
+      <footer className="relative z-10 border-t border-white/10 bg-black/70 backdrop-blur-sm">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[1.2fr_1fr] md:px-10">
+          <div>
+            <p className="font-display text-3xl tracking-[0.14em] text-kinpakuSoft">やきとり 箔</p>
+            <p className="mt-1 font-en text-xs tracking-[0.4em] text-kinpakuSoft/60">KAWAGOE · YAKITORI</p>
+            <address className="mt-6 not-italic text-[13px] leading-7 text-warmwhite/65">
+              {fullAddress}
+              <br />
+              営業時間 {site.hours}
+              <br />
+              定休日 {site.closed}
+              {site.tel && (
+                <>
+                  <br />
+                  TEL {site.tel}
+                </>
+              )}
+            </address>
+            {site.instagram && (
+              <a
+                href={site.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 text-[13px] text-warmwhite/70 hover:text-kinpakuSoft"
+              >
+                <Instagram size={16} strokeWidth={1.5} /> Instagram
+              </a>
+            )}
+          </div>
+          <nav aria-label="フッターメニュー">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
+              {navItems.map((n) => (
+                <li key={n.href}>
+                  <Link href={n.href} className="font-serif text-[14px] tracking-[0.15em] text-warmwhite/70 hover:text-kinpakuSoft">
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <p className="pb-28 md:pb-8 text-center text-[11px] tracking-wider text-warmwhite/35">
+          © {new Date().getFullYear()} {site.nameEn} Kawagoe. All Rights Reserved.
+        </p>
+      </footer>
     </section>
   );
 }

@@ -8,7 +8,8 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
 import { useState, useEffect } from "react";
-import PrimaryCta from "@/components/ui/PrimaryCta";
+import { SectionHeading } from "@/components/common/SectionHeading";
+import { ReserveButton } from "@/components/common/ReserveButton";
 
 /**
  * SpaceSection - 静けさに包まれる空間
@@ -53,6 +54,11 @@ export const SpaceSection = () => {
       description: "温かい灯りが、料理と空間に深みを与えます。",
       image: "/images/mise2.jpg",
     },
+    {
+      title: "暖簾をくぐって",
+      description: "白い暖簾が目印。川越の夜に、静かに灯ります。",
+      image: "/images/noren-entrance.webp",
+    },
   ];
 
   return (
@@ -93,7 +99,7 @@ export const SpaceSection = () => {
 
       <motion.section
         id="space"
-        className="relative w-full min-h-[90svh] py-24 px-6 md:px-12 overflow-hidden"
+        className="relative w-full py-20 md:py-32 px-6 md:px-12 overflow-hidden"
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, margin: "-100px" }}
@@ -102,9 +108,8 @@ export const SpaceSection = () => {
         {/* ✅ 背景画像（最背面） */}
         <Image
           src="/images/space1.jpg"
-          alt="gold foil"
+          alt=""
           fill
-          priority
           className="object-cover object-center brightness-[0.75] pointer-events-none"
           style={{ zIndex: 0 }}
         />
@@ -119,19 +124,16 @@ export const SpaceSection = () => {
         <div className="absolute inset-0 bg-[#a86b43]/20 blur-[140px] opacity-60 pointer-events-none"></div>
 
       <div className="relative z-10 max-w-6xl mx-auto text-center">
-        {/* カラー調整: 見出しをゴールド系に */}
-        <motion.h2
-          className="text-3xl md:text-4xl font-serif text-[#d8c289] mb-16 tracking-wider"
-          style={{ fontFamily: "Zen Old Mincho, serif" }}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2 }}
-        >
-          静けさに包まれる空間
-        </motion.h2>
+        <div className="mb-16">
+          <SectionHeading
+            en="Space"
+            title="静けさに包まれる空間"
+            lead="焼き台を望むカウンターと、ゆったりくつろげるテーブル席。大切な方との時間に寄り添う設えです。"
+          />
+        </div>
 
         {/* Desktop */}
-        <div className="hidden md:grid grid-cols-3 gap-10">
+        <div className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-8">
           {spaces.map((space, i) => (
             <motion.div
               key={i}
@@ -172,7 +174,7 @@ export const SpaceSection = () => {
               {/* カラー調整: 小見出しは白（濃いめ） */}
               <h3
                 className="mt-6 text-xl font-serif text-warmwhite"
-                style={{ fontFamily: "Zen Old Mincho, serif" }}
+                style={{ fontFamily: "var(--font-zen), serif" }}
               >
                 {space.title}
               </h3>
@@ -230,7 +232,7 @@ export const SpaceSection = () => {
                   {/* カラー調整: 小見出しは白（濃いめ） */}
                   <h3
                     className="mt-4 text-lg font-serif text-warmwhite"
-                    style={{ fontFamily: "Zen Old Mincho, serif" }}
+                    style={{ fontFamily: "var(--font-zen), serif" }}
                   >
                     {space.title}
                   </h3>
@@ -245,12 +247,9 @@ export const SpaceSection = () => {
           <div className="space-pagination flex justify-center mt-4 min-h-[20px]"></div>
         </div>
 
-        {/* CTAボタン */}
-        <PrimaryCta
-          href="https://www.hotpepper.jp/index.html"
-          label="ご予約はこちら"
-          className="mt-12 md:mt-20 flex justify-center"
-        />
+        <div className="mt-12 md:mt-20 flex justify-center">
+          <ReserveButton label="お席を予約する" size="lg" />
+        </div>
       </div>
 
       {/* ✅ Lightbox モーダル */}
@@ -271,6 +270,7 @@ export const SpaceSection = () => {
           <button
             className="absolute top-6 right-6 z-20 text-warmwhite text-3xl w-10 h-10 flex items-center justify-center bg-black/40 rounded-full hover:bg-black/60 transition"
             onClick={() => setActiveIndex(null)}
+            aria-label="閉じる"
           >
             ✕
           </button>
@@ -281,10 +281,10 @@ export const SpaceSection = () => {
             className="relative w-full h-full flex items-center justify-center"
           >
             {/* ✅ PC: 画像の外に表示する矢印 （金箔色） */}
-            <button className="lb-prev hidden md:flex absolute left-12 text-5xl text-[#d8c289] hover:scale-110 transition z-30 w-12 h-12 items-center justify-center">
+            <button aria-label="前の写真" className="lb-prev hidden md:flex absolute left-12 text-5xl text-[#d8c289] hover:scale-110 transition z-30 w-12 h-12 items-center justify-center">
               ❮
             </button>
-            <button className="lb-next hidden md:flex absolute right-12 text-5xl text-[#d8c289] hover:scale-110 transition z-30 w-12 h-12 items-center justify-center">
+            <button aria-label="次の写真" className="lb-next hidden md:flex absolute right-12 text-5xl text-[#d8c289] hover:scale-110 transition z-30 w-12 h-12 items-center justify-center">
               ❯
             </button>
 

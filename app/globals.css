@@ -2,20 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-}
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -76,8 +62,26 @@
   * {
     @apply border-border;
   }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-onyx text-warmwhite;
+    font-feature-settings: "palt";
+  }
+  ::selection {
+    background: rgba(216, 194, 137, 0.35);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid #d8c289;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 }
 
@@ -90,13 +94,23 @@
     scrollbar-width: none;
   }
 
-  /* 質感（和紙 / 金箔風ノイズ） */
-  .bg-texture {
-    background-image:
-      radial-gradient(circle at 30% 20%, rgba(255,255,255,0.07), transparent 40%),
-      url('/texture/noise.png');
-    background-size: cover, 180px;
-    mix-blend-mode: soft-light;
-    opacity: 0.45;
+  /* 金の細い罫線 */
+  .gold-rule {
+    background: linear-gradient(90deg, transparent, rgba(216,194,137,0.7), transparent);
+    height: 1px;
+  }
+  /* 金箔文字 */
+  .text-gold-gradient {
+    background: linear-gradient(180deg, #f1e2b3 0%, #d8c289 45%, #a88a4a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .writing-vertical {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }

@@ -27,7 +27,7 @@ export default function PrimaryCta({ href, label, className }: Props) {
           shadow-[0_0_22px_rgba(216,194,137,0.25)]
           whitespace-nowrap
         "
-        style={{ fontFamily: "Yuji Syuku, serif" }}
+        style={{ fontFamily: "var(--font-yuji), serif" }}
       >
         {label}
       </Link>

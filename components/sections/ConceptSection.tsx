@@ -1,149 +1,134 @@
 "use client";
-import { motion, useScroll, useTransform, useSpring, animate } from "framer-motion";
-import { useEffect } from "react";
+import Image from "next/image";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+import { Reveal } from "@/components/common/Reveal";
+import { SectionHeading } from "@/components/common/SectionHeading";
+
+/**
+ * Concept：店の想い ＋ 三つのこだわり
+ * 来店前の不安（どんな店？何がいいの？）に答え、「行く理由」をつくる
+ */
+const points = [
+  {
+    no: "壱",
+    kanji: "炭",
+    title: "備長炭の、静かな炎",
+    body: "火力が強く、煙の少ない備長炭。遠赤外線で表面は香ばしく、中はふっくらと。鶏の旨みを芯まで閉じ込めます。",
+    img: "/images/haku.webp",
+    alt: "備長炭の上で焼かれる串",
+  },
+  {
+    no: "弐",
+    kanji: "串",
+    title: "部位ごとに、火入れを変える",
+    body: "もも、せせり、ささみ、砂肝。部位によって脂も繊維も違うから、炭との距離と時間を一本ずつ見極めます。",
+    img: "/images/osusume1.jpg",
+    alt: "焼き上がった串の盛り合わせ",
+  },
+  {
+    no: "参",
+    kanji: "間",
+    title: "カウンター越しの、職人の手仕事",
+    body: "炭のはぜる音、立ちのぼる香り。焼き台を望むカウンターで、焼き上がりの瞬間をいちばん近くで。",
+    img: "/images/mise5.jpg",
+    alt: "焼き台を望むカウンター席",
+  },
+];
 
 export const ConceptSection = () => {
-  const { scrollY } = useScroll();
-
-  // 微ゆらぎ + スクロール追従
-  const glowY = useTransform(scrollY, [0, 400], [0, 18]);
-  const breathing = useSpring(0, { stiffness: 25, damping: 10 });
-
-  useEffect(() => {
-    const controls = animate(breathing, 1, {
-      duration: 4.6,
-      repeat: Infinity,
-      repeatType: "reverse",
-      ease: "easeInOut",
-    });
-    return () => controls.stop();
-  }, [breathing]);
-
-  const breathOpacity = useTransform(breathing, [0, 1], [0.6, 1]);
-  const breathY = useTransform(breathing, [0, 1], [0, 6]);
-  const topLayerY = useTransform([glowY, breathY], (values: number[]) => values[0] + values[1]);
+  const ref = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const leafY1 = useTransform(scrollYProgress, [0, 1], ["10%", "-30%"]);
+  const leafY2 = useTransform(scrollYProgress, [0, 1], ["30%", "-10%"]);
 
   return (
-    <motion.section
-      id="concept"
-      className="relative w-full min-h-[100svh] pt-[16vh] md:pt-[18vh] pb-28 overflow-hidden flex items-center justify-center"
-      style={{
-        // 滑らかな金→闇のグラデーション（2レイヤーで階調をきれいに）
-        background: `
-          radial-gradient(circle at 50% 0%, rgba(233, 197, 118, 0.60) 0%, rgba(171, 133, 67, 0.45) 24%),
-          linear-gradient(to bottom, rgba(171, 133, 67, 0.32) 0%, rgba(22, 14, 10, 1) 100%)
-        `,
-      }}
-    >
-      {/* 最背面：金箔テクスチャ（固定背景の代替。必ず見える・安全） */}
+    <section ref={ref} id="concept" className="relative overflow-hidden bg-[#0c0a08] py-20 md:py-40">
+      {/* 背景：金箔テクスチャ＋舞う金箔 */}
       <div
         aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          zIndex: 1, // ← class の -z-* 依存をやめる
-          backgroundImage: "url('/images/kin.png')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          mixBlendMode: "soft-light",
-          opacity: 0.35,  // ✅ kin.pngが見えるようにopacityを調整
-          filter: "brightness(1.1) contrast(1.15) saturate(1.1)",  // ✅ kin.pngが映えるように調整
-        }}
+        className="pointer-events-none absolute inset-0 opacity-[0.12] mix-blend-soft-light"
+        style={{ backgroundImage: "url('/images/kin.webp')", backgroundSize: "cover", backgroundPosition: "center" }}
       />
-
-      {/* ふわっと上に漂う金の霞 */}
-      <motion.div
-        className="pointer-events-none absolute left-0 w-full h-[46vh]"
-        style={{
-          top: 0,
-          zIndex:-1,
-          y: topLayerY,
-          opacity: breathOpacity,
-          background:
-            "linear-gradient(90deg, rgba(195,169,112,0.45) 0%, rgba(195,169,112,0.15) 35%, rgba(10,10,10,0.7) 100%)",
-          filter: "blur(18px)",
-          mixBlendMode: "screen",
-        }}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[60vh]"
+        style={{ background: "radial-gradient(ellipse 60% 70% at 50% 0%, rgba(216,194,137,0.16), transparent 70%)" }}
       />
+      <motion.div aria-hidden className="pointer-events-none absolute -left-20 top-0 w-[70vw] max-w-[700px] opacity-50" style={{ y: leafY1 }}>
+        <Image src="/images/leaf5.webp" alt="" width={700} height={700} />
+      </motion.div>
+      <motion.div aria-hidden className="pointer-events-none absolute -right-24 top-[35%] w-[60vw] max-w-[600px] opacity-35" style={{ y: leafY2 }}>
+        <Image src="/images/leaf6.webp" alt="" width={700} height={700} />
+      </motion.div>
 
-      {/* 降り注ぐ金箔（5.svg と 4.svg）。背景位置はまとめてアニメーション */}
-      <motion.div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          zIndex: 1,
-          backgroundImage: "url('/images/5.svg'), url('/images/4.svg')",
-          backgroundSize: "auto 1450px, auto 1800px",
-          backgroundRepeat: "repeat-y, repeat-y",
-          // 初期位置は下側（画面外）から
-          backgroundPosition: "center 140%, center 160%",
-          mixBlendMode: "overlay",
-          opacity: 0.30,
-          filter: "brightness(0.97) contrast(1.08) saturate(1.08)",
-          willChange: "background-position",
-        }}
-        animate={{
-          // 2レイヤーを同時に上方向へ：文字列補間なら環境差で落ちない
-          backgroundPosition: [
-            "center 140%, center 200%",
-            "center -20%, center 50%"
-          ],
-        }}
-        transition={{
-          duration: 60,      // 高級感のため長め
-          repeat: Infinity,
-          ease: "linear",
-        }}
-      />
+      <div className="relative z-10 mx-auto max-w-6xl px-6 md:px-10">
+        {/* 想い */}
+        <div className="mx-auto max-w-2xl text-center">
+          <SectionHeading en="Concept" title="やきとり 箔の想い" />
+          <Reveal delay={0.15}>
+            <div className="mt-12 space-y-7 font-serif text-[16px] md:text-[18px] leading-[2.3] tracking-[0.12em] text-warmwhite/90">
+              <p>
+                炭の音、香り、そして静けさ。
+                <br />
+                一本の串に宿るのは、
+                <br className="md:hidden" />
+                素材と向き合う職人の時間。
+              </p>
+              <p>
+                丁寧に、誠実に、そして美しく。
+                <br />
+                川越の夜に灯る、
+                <br className="md:hidden" />
+                柔らかな炎の中で。
+                <br />
+                特別なひとときをお過ごしください。
+              </p>
+            </div>
+          </Reveal>
+        </div>
 
-{/* テキスト */}
-<motion.div
-  className="relative z-10 max-w-3xl mx-auto px-6 text-center"
-  initial={{ opacity: 0, y: 36 }}
-  whileInView={{ opacity: 1, y: 0 }}
-  transition={{ duration: 1.2, ease: "easeOut" }}
->
-
-  {/* タイトル：光の縁取り + シャドウで視認性UP */}
-  <h2
-    className="text-4xl md:text-6xl font-serif mb-6 text-kinpaku"
-    style={{
-      fontFamily: "Yuji Syuku, serif",
-      letterSpacing: "0.08em",
-
-      /* ✅ 光の縁取り（外側の発光）*/
-      textShadow: `
-        0 0 12px rgba(255, 220, 160, 0.55),
-        0 0 32px rgba(255, 220, 160, 0.30)
-      `,
-
-      /* ✅ 内側の立体感（ほんのり暗くなる） */
-      WebkitTextStroke: "0.55px rgba(90, 60, 20, 0.4)",
-    }}
-  >
-    やきとり 箔の想い
-  </h2>
-
-  {/* 本文：薄いアウトライン + 影で視認性UP */}
-  <div
-    className="leading-8 md:leading-9 text-[17px] md:text-[19px] text-[#ffffc6]"
-    style={{
-      fontFamily: "Yuji Syuku, serif",
-
-      /* ✅ テキストを読みやすくする影（控えめ） */
-      textShadow: "0 0 5px rgba(104, 102, 102, 0.6)",
-
-      /* ✅ 白文字を背景から浮かせるアウトライン */
-      WebkitTextStroke: "0.4px rgba(148, 148, 148, 0.35)",
-    }}
-  >
-    <p>炭の音、香り、そして静けさ。一本の串に宿るのは、素材と向き合う職人の時間。</p>
-    <p className="mt-4">
-      備長炭の遠赤外線で、鶏の旨みを芯まで引き出す。丁寧に、誠実に、そして美しく。
-    </p>
-    <p className="mt-4">
-      川越の夜に灯る柔らかな炎の中で、特別なひとときをお過ごしください。
-    </p>
-  </div>
-</motion.div>
-    </motion.section>
+        {/* 三つのこだわり */}
+        <div className="mt-24 md:mt-36 space-y-20 md:space-y-32">
+          {points.map((p, i) => (
+            <div
+              key={p.kanji}
+              className={`grid items-center gap-8 md:gap-16 md:grid-cols-2 ${i % 2 === 1 ? "md:[&>*:first-child]:order-2" : ""}`}
+            >
+              <Reveal>
+                <div className="relative">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-sm shadow-[0_30px_60px_rgba(0,0,0,0.6)]">
+                    <Image
+                      src={p.img}
+                      alt={p.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform [transition-duration:2000ms] hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                  </div>
+                  <span
+                    aria-hidden
+                    className={`absolute -top-10 md:-top-14 ${i % 2 === 1 ? "-right-2 md:-right-6" : "-left-2 md:-left-6"} font-display text-[96px] md:text-[140px] leading-none text-kinpakuSoft/20`}
+                  >
+                    {p.kanji}
+                  </span>
+                </div>
+              </Reveal>
+              <Reveal delay={0.15}>
+                <p className="font-en text-sm tracking-[0.4em] text-kinpakuSoft/70">
+                  其の{p.no}
+                </p>
+                <h3 className="mt-3 font-serif text-[22px] md:text-[28px] leading-relaxed tracking-[0.12em] text-kinpakuSoft">
+                  {p.title}
+                </h3>
+                <div className="gold-rule mt-5 w-16 !bg-gradient-to-r from-kinpakuSoft/70 to-transparent" />
+                <p className="mt-6 text-[14px] md:text-[15px] leading-[2.1] tracking-[0.06em] text-warmwhite/75">{p.body}</p>
+              </Reveal>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 };

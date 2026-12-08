@@ -75,7 +75,7 @@ const SectionTitle = ({ children }: { children: React.ReactNode }) => (
     className="text-3xl md:text-4xl font-serif tracking-wide text-center mb-6 md:mb-12"
     style={{
       color: KINPAKU,
-      fontFamily: "Zen Old Mincho, serif",
+      fontFamily: "var(--font-zen), serif",
       textShadow: "0 0 16px rgba(216,194,137,0.18)",
     }}
   >
@@ -114,7 +114,7 @@ const MenuCard = ({ item }: { item: MenuItem }) => (
       <div className="flex items-baseline justify-between gap-4">
         <h3
           className="text-xl md:text-2xl font-serif"
-          style={{ color: KINPAKU, fontFamily: "Zen Old Mincho, serif" }}
+          style={{ color: KINPAKU, fontFamily: "var(--font-zen), serif" }}
         >
           {item.name}
         </h3>
@@ -306,13 +306,13 @@ export default function MenuPage() {
         >
           <h1
             className="text-4xl md:text-6xl mb-4 font-serif tracking-[0.12em]"
-            style={{ color: KINPAKU, fontFamily: "Yuji Syuku, serif" }}
+            style={{ color: KINPAKU, fontFamily: "var(--font-yuji), serif" }}
           >
             お品書き
           </h1>
           <p
             className="text-sm md:text-base text-white/80 tracking-[0.18em]"
-            style={{ fontFamily: "Yuji Syuku, serif" }}
+            style={{ fontFamily: "var(--font-yuji), serif" }}
           >
             Yakitori / Course & A la carte
           </p>
@@ -491,7 +491,7 @@ export default function MenuPage() {
             <a
               href="/#reservation" // 予約導線に合わせて変更
               className="inline-flex items-center gap-2 border rounded-full px-7 py-3 md:px-9 md:py-4 text-sm md:text-base tracking-[0.18em] bg-black/50 backdrop-blur-md border-[#d8c289]/60 text-[#d8c289] hover:bg-[#d8c289]/15 hover:border-[#d8c289] transition-all shadow-[0_0_22px_rgba(216,194,137,0.25)]"
-              style={{ fontFamily: "Yuji Syuku, serif" }}
+              style={{ fontFamily: "var(--font-yuji), serif" }}
             >
               ご予約はこちら
             </a>

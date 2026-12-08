@@ -1,102 +1,153 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Menu, X, Phone, MapPin } from "lucide-react";
+import { navItems, site, telHref, mapUrl, fullAddress } from "@/lib/site";
+import { ReserveButton } from "@/components/common/ReserveButton";
 
 export const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // メニュー表示中は背面スクロールを止める
+  useEffect(() => {
+    document.body.style.overflow = isMenuOpen ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isMenuOpen]);
+
   return (
-    <motion.header
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        isScrolled ? "bg-black/70 backdrop-blur-sm" : "bg-transparent"
-      }`}
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, ease: "easeOut" }}
-    >
-      <div className="flex items-center justify-between px-6 md:px-16 py-4">
-        {/* 左：ハンバーガーメニュー */}
-        <motion.button
-          className="flex items-center gap-2 text-[#c3a970] hover:text-white transition-colors duration-300"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          {isMenuOpen ? (
-            <X size={20} />
-          ) : (
-            <Menu size={20} />
-          )}
-          <span 
-            className="text-sm md:text-base font-medium"
-            style={{ fontFamily: "Yuji Syuku, serif" }}
+    <>
+      <motion.header
+        className={`fixed top-0 left-0 w-full z-[100] transition-colors duration-500 ${
+          isScrolled || isMenuOpen ? "bg-[#0a0a0a]/80 backdrop-blur-md border-b border-kinpakuSoft/10" : "bg-transparent"
+        }`}
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 md:px-10 h-16 md:h-[72px]">
+          {/* ロゴ（スクロール後に表示） */}
+          <Link
+            href="/"
+            className={`font-display text-xl md:text-2xl tracking-[0.12em] text-kinpakuSoft transition-opacity duration-500 ${
+              isScrolled || isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+            aria-label={`${site.name} トップへ`}
           >
-            Menu
-          </span>
-        </motion.button>
+            やきとり 箔
+          </Link>
 
-        {/* 中央：空白（Heroに集中） */}
-        <div className="flex-1" />
-
-        {/* 右：予約リンク */}
-        <motion.button
-          className="text-[#c3a970] hover:text-white transition-colors duration-300 border border-[#c3a970]/30 hover:border-[#c3a970] px-4 py-2 rounded-full"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <span 
-            className="text-sm md:text-base font-medium"
-            style={{ fontFamily: "Yuji Syuku, serif" }}
-          >
-            Reserve - ご予約
-          </span>
-        </motion.button>
-      </div>
-
-      {/* メニューオーバーレイ */}
-      {isMenuOpen && (
-        <motion.div
-          className="fixed inset-0 bg-black/90 backdrop-blur-sm z-40"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={() => setIsMenuOpen(false)}
-        >
-          <div className="flex items-center justify-center h-full">
-            <motion.div
-              className="text-center"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <h2
-                className="text-4xl md:text-6xl font-bold text-[#c3a970] mb-8"
-                style={{ fontFamily: "Yuji Syuku, serif" }}
+          {/* PC ナビ */}
+          <nav className="hidden lg:flex items-center gap-8" aria-label="メインメニュー">
+            {navItems.map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                className="font-serif text-[14px] tracking-[0.2em] text-warmwhite/80 hover:text-kinpakuSoft transition-colors"
               >
-                メニュー
-              </h2>
-              <div className="space-y-4 text-[#c3a970]/80">
-                <p className="text-lg">焼鳥</p>
-                <p className="text-lg">一品料理</p>
-                <p className="text-lg">お酒</p>
-                <p className="text-lg">デザート</p>
-              </div>
-            </motion.div>
+                {n.label}
+              </Link>
+            ))}
+            <ReserveButton label="ご予約" className="!px-6 !py-2.5 !text-[13px]" />
+          </nav>
+
+          {/* SP：予約 + ハンバーガー */}
+          <div className="flex items-center gap-3 lg:hidden">
+            <a
+              href={site.reserveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-kinpakuSoft/50 px-4 py-1.5 font-serif text-[13px] tracking-[0.15em] text-kinpakuSoft"
+              data-cta="reserve"
+            >
+              ご予約
+            </a>
+            <button
+              className="flex h-10 w-10 items-center justify-center text-kinpakuSoft"
+              onClick={() => setIsMenuOpen((v) => !v)}
+              aria-label={isMenuOpen ? "メニューを閉じる" : "メニューを開く"}
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? <X size={24} strokeWidth={1.4} /> : <Menu size={24} strokeWidth={1.4} />}
+            </button>
           </div>
-        </motion.div>
-      )}
-    </motion.header>
+        </div>
+      </motion.header>
+
+      {/* SP メニューオーバーレイ */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            className="fixed inset-0 z-[95] bg-[#0a0a0a]/95 backdrop-blur-md lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <div className="flex h-full flex-col justify-between px-8 pt-24 pb-10">
+              <nav aria-label="メインメニュー">
+                <ul className="space-y-1">
+                  {navItems.map((n, i) => (
+                    <motion.li
+                      key={n.href}
+                      initial={{ opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.08 + i * 0.05, duration: 0.5 }}
+                    >
+                      <Link
+                        href={n.href}
+                        onClick={() => setIsMenuOpen(false)}
+                        className="flex items-baseline justify-between border-b border-white/10 py-4"
+                      >
+                        <span className="font-serif text-xl tracking-[0.2em] text-warmwhite">{n.label}</span>
+                        <span className="font-en text-xs tracking-[0.3em] uppercase text-kinpakuSoft/60">{n.en}</span>
+                      </Link>
+                    </motion.li>
+                  ))}
+                </ul>
+              </nav>
+
+              <div className="space-y-5">
+                <ReserveButton size="lg" className="w-full" />
+                <div className="flex gap-3">
+                  {telHref && (
+                    <a
+                      href={telHref}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/20 py-3 text-sm text-warmwhite/85"
+                    >
+                      <Phone size={16} strokeWidth={1.5} /> 電話する
+                    </a>
+                  )}
+                  <a
+                    href={mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/20 py-3 text-sm text-warmwhite/85"
+                  >
+                    <MapPin size={16} strokeWidth={1.5} /> 地図を見る
+                  </a>
+                </div>
+                <p className="text-center text-xs leading-6 text-warmwhite/50">
+                  {fullAddress}
+                  <br />
+                  {site.hours}／定休日 {site.closed}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
