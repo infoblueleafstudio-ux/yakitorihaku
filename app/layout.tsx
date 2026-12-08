@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Yuji_Syuku, Zen_Old_Mincho, Noto_Sans_JP, Cormorant_Garamond } from 'next/font/google';
 import { site, mapUrl } from '@/lib/site';
 import { MobileCtaBar } from '@/components/layout/MobileCtaBar';
+import { DemoBadge } from '@/components/layout/DemoBadge';
 
 const yuji = Yuji_Syuku({ weight: '400', subsets: ['latin'], variable: '--font-yuji', display: 'swap', preload: false });
 const zen = Zen_Old_Mincho({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-zen', display: 'swap', preload: false });
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
     images: [{ url: '/images/og.jpg', width: 1200, height: 630, alt: `${site.name}の串焼き` }],
   },
   twitter: { card: 'summary_large_image', title, description: site.description, images: ['/images/og.jpg'] },
+  // デモ中は検索エンジンに登録させない
+  robots: site.isDemo ? { index: false, follow: false } : { index: true, follow: true },
   formatDetection: { telephone: true, address: false, email: false },
   themeColor: '#0a0a0a',
   viewport: { width: 'device-width', initialScale: 1, viewportFit: 'cover' },
@@ -69,9 +72,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ja" className={`${yuji.variable} ${zen.variable} ${noto.variable} ${cormorant.variable}`}>
       <body className="bg-onyx text-warmwhite font-sans antialiased">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        {!site.isDemo && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        )}
         {children}
         <MobileCtaBar />
+        {site.isDemo && <DemoBadge />}
       </body>
     </html>
   );

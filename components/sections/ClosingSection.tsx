@@ -122,6 +122,12 @@ export default function ClosingSection() {
         </div>
         <p className="pb-28 md:pb-8 text-center text-[11px] tracking-wider text-warmwhite/35">
           © {new Date().getFullYear()} {site.nameEn} Kawagoe. All Rights Reserved.
+          {site.isDemo && (
+            <>
+              <br />
+              ※本サイトは提案用のデモです。掲載情報・予約リンクは仮のものです。
+            </>
+          )}
         </p>
       </footer>
     </section>
