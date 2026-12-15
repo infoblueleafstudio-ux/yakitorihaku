@@ -46,7 +46,12 @@ const T = {
   step3Text: [0.41, 0.44, 0.6, 0.62],
   // 其の四 たれ・塩
   step4Text: [0.62, 0.64, 0.78, 0.8],
-  seasoning: [0.68, 0.77] as Range,
+  seasoning: [0.655, 0.775] as Range, // たれ／塩の区間（この間に壺 or 塩振り）
+  // たれ：壺にくぐらせる（持ち上げ→縦にして壺へ→くぐらせる→引き上げ→焼き台へ戻す）
+  dip: [0.655, 0.675, 0.695, 0.715, 0.735, 0.75, 0.775],
+  tareGlaze: [0.69, 0.712] as Range,
+  // 塩：塩入れを左右に振りながら振りかける
+  salt: [0.665, 0.77] as Range,
   // 其の五 盛る
   toPlate: [0.8, 0.86] as Range,
   step5Text: [0.81, 0.84, 0.9, 0.92],
@@ -84,6 +89,8 @@ export function ProcessSection() {
   useMotionValueEvent(p, "change", (v) => setPhase(phaseOf(v)));
   // 選ばれないまま先へ進んだら、おすすめの「たれ」で仕上げる
   const chosen: Season = season ?? "tare";
+  // 切り替え時に固定値⇔MotionValue が混ざらないよう、0 も MotionValue で持つ
+  const zero = useMotionValue(0);
 
   // タイトル
   const titleOpacity = useTransform(p, T.titleOut, [1, 0]);
@@ -98,8 +105,17 @@ export function ProcessSection() {
   // 舞台：まな板 → 焼き台 → 器
   const boardOpacity = useTransform(p, T.toGrill, [1, 0]);
   const grillOpacity = useTransform(p, [T.toGrill[0], T.toGrill[1], T.toPlate[0], T.toPlate[1]], [0, 1, 1, 0]);
+  // たれ：壺に入れている間は焼き台を引かせる
+  const D = T.dip;
+  const grillOpacityTare = useTransform(
+    p,
+    [T.toGrill[0], T.toGrill[1], D[0], D[1], D[5], D[6], T.toPlate[0], T.toPlate[1]],
+    [0, 1, 1, 0.12, 0.12, 1, 1, 0]
+  );
+  const potOpacity = useTransform(p, [D[0], D[1] - 0.01, D[5] + 0.01, D[6]], [0, 1, 1, 0]);
+  const dripOpacity = useTransform(p, [D[4] - 0.005, D[4], D[5], D[5] + 0.006], [0, 1, 1, 0]);
   const plateOpacity = useTransform(p, [T.toPlate[0] + 0.02, T.toPlate[1]], [0, 1]);
-  const heat = useTransform(p, [T.toGrill[0], T.grilling[0] + 0.03, T.grilling[1], T.seasoning[1], T.toPlate[0] + 0.02], [0, 1, 1, 0.9, 0]);
+  const heat = useTransform(p, [T.toGrill[0], T.grilling[0] + 0.03, T.grilling[1], T.seasoning[1], T.toPlate[0] + 0.02], [0, 1, 1, 0.95, 0]);
 
   // 串全体の動き：焼き台で少し持ち上がり、器へ斜めに置かれる
   const rigY = useTransform(p, [T.toGrill[0], T.toGrill[1], T.toPlate[0], T.toPlate[1]], [0, -8, -8, 18], { ease: easeInOut });
@@ -108,12 +124,26 @@ export function ProcessSection() {
   // 焼いている間、職人が串を返す（ごく小さく上下に揺れる）
   const turn = useTransform(p, [0.47, 0.49, 0.51, 0.53, 0.55, 0.57], [0, -6, 0, -6, 0, 0]);
   const rigYTotal = useTransform([rigY, turn], ([a, b]: number[]) => a + b);
+  // たれ：縦にして壺へ
+  const rigYTare = useTransform(
+    p,
+    [T.toGrill[0], T.toGrill[1], D[0], D[1], D[2], D[3], D[4], D[5], D[6], T.toPlate[0], T.toPlate[1]],
+    [0, -8, -8, -140, 110, 110, -140, -140, -8, -8, 18],
+    { ease: easeInOut }
+  );
+  const dunk = useTransform(p, [D[2], D[2] + 0.006, D[2] + 0.012, D[2] + 0.018, D[3]], [0, 10, 0, 10, 0]);
+  const rigYTareTotal = useTransform([rigYTare, turn, dunk], ([a, b, c]: number[]) => a + b + c);
+  const rigRotateTare = useTransform(p, [D[0], D[1], D[5], D[6], T.toPlate[0], T.toPlate[1]], [0, 90, 90, 0, 0, -7], { ease: easeInOut });
+  const rigScaleTare = useTransform(p, [D[0], D[1], D[5], D[6], T.toPlate[0], T.toPlate[1]], [1, 0.42, 0.42, 1, 1, 0.88], { ease: easeInOut });
+  // 塩：塩入れが左右に動く
+  const shakerX = useTransform(p, [T.salt[0], 0.7, 0.735, T.salt[1]], [300, 690, 320, 680], { ease: easeInOut });
+  const shakerOpacity = useTransform(p, [T.seasoning[0], T.salt[0], T.salt[1], T.seasoning[1] + 0.005], [0, 1, 1, 0]);
 
   // 焼き色・たれ・塩
   const grilled = useTransform(p, T.grilling, [0, 1]);
   const tipChar = useTransform(grilled, [0, 1], [0, 0.7]);
-  const seasonAmt = useTransform(p, T.seasoning, [0, 1]);
-  const saltFalling = useTransform(p, [T.seasoning[0], T.seasoning[0] + 0.01, T.seasoning[1], T.seasoning[1] + 0.02], [0, 1, 1, 0]);
+  const tareAmt = useTransform(p, T.tareGlaze, [0, 1]);
+  const shioAmt = useTransform(p, T.salt, [0, 1]);
   const steam = useTransform(p, [T.toPlate[1], T.toPlate[1] + 0.03], [0, 1]);
 
   // キャプション
@@ -171,7 +201,7 @@ export function ProcessSection() {
         <StepIndicator phase={phase} />
 
         {/* 線画 */}
-        <div className="absolute inset-x-0 top-[16%] md:top-0 md:bottom-0 flex md:items-center justify-center px-0 md:px-10">
+        <div className="absolute inset-x-0 top-[16%] md:top-0 md:bottom-0 md:pb-[12vh] flex md:items-center justify-center px-0 md:px-10">
           <svg
             viewBox="0 0 1000 620"
             className="w-[118%] -mx-[9%] md:mx-0 md:w-full max-w-[1100px] shrink-0 overflow-visible"
@@ -183,15 +213,26 @@ export function ProcessSection() {
             <motion.g style={{ opacity: boardOpacity }}>
               <CuttingBoard />
             </motion.g>
-            <motion.g style={{ opacity: grillOpacity }}>
+            <motion.g style={{ opacity: chosen === "tare" ? grillOpacityTare : grillOpacity }}>
               <Grill heat={heat} animate={!reduce} />
+            </motion.g>
+            {/* たれ壺（奥側：口の中） */}
+            <motion.g style={{ opacity: chosen === "tare" ? potOpacity : zero }}>
+              <PotBack />
             </motion.g>
             <motion.g style={{ opacity: plateOpacity }}>
               <Plate showLemon={chosen === "shio"} />
             </motion.g>
 
             {/* 串と具材 */}
-            <motion.g style={{ y: rigYTotal, rotate: rigRotate, scale: rigScale }}>
+            <g clipPath="url(#rigClip)">
+            <motion.g
+              style={
+                chosen === "tare"
+                  ? { y: rigYTareTotal, rotate: rigRotateTare, scale: rigScaleTare }
+                  : { y: rigYTotal, rotate: rigRotate, scale: rigScale }
+              }
+            >
               <motion.g style={{ x: skewerX }} filter="url(#glow)">
                 <motion.path
                   d={`M110,${AXIS_Y - 10} L160,${AXIS_Y - 10} L172,${AXIS_Y - 4} L870,${AXIS_Y - 4} L905,${AXIS_Y} L870,${AXIS_Y + 4} L172,${AXIS_Y + 4} L160,${AXIS_Y + 10} L110,${AXIS_Y + 10} Z`}
@@ -219,15 +260,25 @@ export function ProcessSection() {
                   slotX={piece.x}
                   progress={p}
                   grilled={grilled}
-                  season={seasonAmt}
+                  tare={tareAmt}
+                  shio={shioAmt}
                   chosen={chosen}
                 />
               ))}
             </motion.g>
+            </g>
+
+            {/* たれ壺（手前側：胴） */}
+            <motion.g style={{ opacity: chosen === "tare" ? potOpacity : zero }}>
+              <PotFront />
+            </motion.g>
+            <motion.g style={{ opacity: chosen === "tare" ? dripOpacity : zero }}>
+              <TareDrips animate={!reduce} />
+            </motion.g>
 
             {/* 塩がはらはら落ちる */}
-            <motion.g style={{ opacity: chosen === "shio" ? saltFalling : 0 }}>
-              <SaltFall animate={!reduce} />
+            <motion.g style={{ opacity: chosen === "shio" ? shakerOpacity : zero, x: shakerX }}>
+              <SaltShaker animate={!reduce} />
             </motion.g>
 
             {/* 器の湯気 */}
@@ -264,7 +315,7 @@ export function ProcessSection() {
 
         {/* 予約へ */}
         <motion.div
-          className={`absolute inset-x-0 bottom-[15%] md:bottom-[9%] z-30 px-6 text-center ${phase === 5 ? "" : "pointer-events-none"}`}
+          className={`absolute inset-x-0 bottom-[15%] md:bottom-[5%] z-30 px-6 text-center ${phase === 5 ? "" : "pointer-events-none"}`}
           style={{ opacity: ctaOpacity, y: ctaY }}
         >
           <p className="font-serif text-[22px] md:text-[30px] tracking-[0.22em] text-gold-gradient">この一本を、お店で。</p>
@@ -337,6 +388,16 @@ function Defs() {
           <feMergeNode in="SourceGraphic" />
         </feMerge>
       </filter>
+      {/* 壺の底より下は描かない（串先が壺の下から突き出ないように） */}
+      <clipPath id="rigClip">
+        <rect x="-200" y="-300" width="1400" height="825" />
+      </clipPath>
+      <linearGradient id="potGlaze" x1="0" x2="1">
+        <stop offset="0" stopColor="#1c120c" />
+        <stop offset="0.35" stopColor="#3a2416" />
+        <stop offset="0.55" stopColor="#24170f" />
+        <stop offset="1" stopColor="#0c0806" />
+      </linearGradient>
       <filter id="blur6">
         <feGaussianBlur stdDeviation="6" />
       </filter>
@@ -468,25 +529,105 @@ function Embers({ animate }: { animate: boolean }) {
   );
 }
 
-/** 塩：上からはらはら */
-function SaltFall({ animate }: { animate: boolean }) {
-  const grains = Array.from({ length: 48 }, (_, i) => ({
-    x: 250 + ((i * 97) % 470),
-    delay: (i * 0.13) % 1.4,
-    d: 0.9 + ((i * 11) % 7) / 10,
+/** 塩入れ（竹筒）：小刻みに振りながら、口から塩がこぼれ落ちる。x=0 が口の位置 */
+function SaltShaker({ animate }: { animate: boolean }) {
+  const grains = Array.from({ length: 22 }, (_, i) => ({
+    dx: ((i * 37) % 30) - 15,
+    delay: (i * 0.09) % 0.8,
+    d: 0.55 + ((i * 13) % 6) / 20,
+    drift: ((i * 17) % 20) - 10,
   }));
   return (
     <g>
+      {/* こぼれる塩 */}
       {grains.map((g, i) => (
         <motion.rect
           key={i}
-          x={g.x}
-          y={170}
+          x={g.dx}
+          y={198}
           width={3.4}
           height={3.4}
           fill="#ffffff"
-          animate={animate ? { y: [0, 140], opacity: [0, 1, 0] } : { opacity: 0 }}
+          animate={animate ? { y: [0, 80], x: [0, g.drift], opacity: [0, 1, 0.9, 0] } : { opacity: 0 }}
           transition={{ duration: g.d, repeat: Infinity, delay: g.delay, ease: "easeIn" }}
+        />
+      ))}
+      {/* 竹筒の塩入れ（振る動き） */}
+      <motion.g
+        style={{ originX: "0px", originY: "190px" }}
+        animate={animate ? { rotate: [-24, -36, -24] } : undefined}
+        transition={{ duration: 0.32, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <g transform="translate(0 190) rotate(-150)">
+          <rect x={-17} y={0} width={34} height={96} rx={6} fill="url(#bamboo)" fillOpacity={0.85} stroke={GOLD} strokeWidth={1.4} />
+          <path d="M-17,34 L17,34 M-17,70 L17,70" stroke="#8f7a3f" strokeWidth={1.4} />
+          <ellipse cx={0} cy={0} rx={17} ry={4} fill="#f6f2e6" stroke={GOLD} strokeWidth={1} />
+          {[-8, 0, 8].map((x) => (
+            <circle key={x} cx={x} cy={0} r={1.3} fill="#8f7a3f" />
+          ))}
+        </g>
+      </motion.g>
+      {/* 手の気配（袖口の線） */}
+      <path d="M40,60 C70,40 120,30 170,40" fill="none" stroke={GOLD} strokeOpacity={0.35} strokeWidth={1.2} />
+    </g>
+  );
+}
+
+/** たれ壺（奥側）：口と、たれの表面 */
+function PotBack() {
+  return (
+    <g transform="translate(507 350) scale(0.72) translate(-507 -300)">
+      <ellipse cx="507" cy="300" rx="74" ry="14" fill="#2a1306" stroke={GOLD} strokeWidth={1.4} />
+      <ellipse cx="507" cy="301" rx="62" ry="9" fill="url(#tareFill)" />
+      <ellipse cx="490" cy="299" rx="20" ry="2.5" fill="#fff1d0" opacity={0.5} />
+    </g>
+  );
+}
+
+/** たれ壺（手前側）：首から下の胴。串の沈んだ部分を隠す */
+function PotFront() {
+  return (
+    <g transform="translate(507 350) scale(0.72) translate(-507 -300)">
+      <path
+        d="M433,300 C433,312 440,318 446,326 C400,350 372,392 374,440 C376,492 412,530 452,540 L562,540 C602,530 638,492 640,440 C642,392 614,350 568,326 C574,318 581,312 581,300 C560,312 454,312 433,300 Z"
+        fill="url(#potGlaze)"
+        stroke={GOLD}
+        strokeWidth={1.6}
+      />
+      {/* 釉薬の流れ */}
+      <path d="M446,326 C470,336 544,336 568,326" fill="none" stroke={GOLD} strokeOpacity={0.5} />
+      <path d="M392,400 C420,410 440,404 452,420 C470,440 500,430 520,444 C540,458 580,440 620,452" fill="none" stroke="#a86b43" strokeOpacity={0.45} strokeWidth={1.2} />
+      <path d="M400,380 C396,420 400,470 420,500" fill="none" stroke="#fff1d0" strokeOpacity={0.18} strokeWidth={6} strokeLinecap="round" />
+      {/* 和紙のラベル */}
+      <rect x="490" y="366" width="34" height="74" fill="#efe6cf" fillOpacity={0.9} stroke={GOLD} strokeWidth={0.8} />
+      <text x="507" y="390" textAnchor="middle" fontSize="20" fill="#2a1306" style={{ fontFamily: "var(--font-yuji), serif" }}>
+        秘
+      </text>
+      <text x="507" y="422" textAnchor="middle" fontSize="20" fill="#2a1306" style={{ fontFamily: "var(--font-yuji), serif" }}>
+        伝
+      </text>
+      {/* 壺の影 */}
+      <ellipse cx="507" cy="546" rx="150" ry="10" fill="#000" opacity={0.6} filter="url(#blur6)" />
+    </g>
+  );
+}
+
+/** 引き上げた串から、たれがしたたる */
+function TareDrips({ animate }: { animate: boolean }) {
+  return (
+    <g>
+      {[0, 1, 2].map((i) => (
+        <motion.ellipse
+          key={i}
+          cx={507 + (i - 1) * 6}
+          cy={350}
+          rx={3}
+          ry={5}
+          fill="#6e2c0c"
+          stroke="#c27a3a"
+          strokeWidth={0.6}
+          animate={animate ? { cy: [342, 382], opacity: [0, 1, 0] } : { opacity: 0 }}
+          transition={{ duration: 0.7, repeat: Infinity, delay: i * 0.25, ease: "easeIn" }}
         />
       ))}
     </g>
@@ -560,7 +701,8 @@ function Steam({ animate }: { animate: boolean }) {
 
 type Layers = {
   grilled: MotionValue<number>;
-  season: MotionValue<number>;
+  tare: MotionValue<number>;
+  shio: MotionValue<number>;
   chosen: Season;
 };
 
@@ -605,17 +747,18 @@ const MOMO_D =
 const NEGI_D =
   "M-26,-34 L26,-34 C34,-34 36,-18 36,0 C36,18 34,34 26,34 L-26,34 C-34,34 -36,18 -36,0 C-36,-18 -34,-34 -26,-34 Z";
 
-function Momo({ draw, fill, grilled, season, chosen }: { draw: MotionValue<number>; fill: MotionValue<number> } & Layers) {
+function Momo({ draw, fill, grilled, tare, shio, chosen }: { draw: MotionValue<number>; fill: MotionValue<number> } & Layers) {
   const grilledOpacity = useTransform(grilled, [0, 1], [0, 0.85]);
   const marks = useTransform(grilled, [0.4, 1], [0, 0.8]);
-  const tareOpacity = useTransform(season, [0, 1], [0, 0.85]);
-  const shine = useTransform(season, [0.5, 1], [0, 0.9]);
+  const tareOpacity = useTransform(tare, [0, 1], [0, 0.85]);
+  const shine = useTransform(tare, [0.5, 1], [0, 0.9]);
   const isTare = chosen === "tare";
+  const zero = useMotionValue(0);
   return (
     <g filter="url(#glow)">
       <motion.path d={MOMO_D} fill="url(#momoFill)" stroke={GOLD} strokeWidth={1.6} style={{ pathLength: draw, fillOpacity: fill }} />
       <motion.path d={MOMO_D} fill="url(#grilledFill)" style={{ opacity: grilledOpacity }} />
-      <motion.path d={MOMO_D} fill="url(#tareFill)" style={{ opacity: isTare ? tareOpacity : 0 }} />
+      <motion.path d={MOMO_D} fill="url(#tareFill)" style={{ opacity: isTare ? tareOpacity : zero }} />
       {/* 焼き目 */}
       <motion.path d="M-40,-22 L-28,-30 M-14,-26 L-2,-34 M12,-24 L24,-32 M-34,8 L-22,0 M2,10 L14,2 M28,4 L40,-4" stroke="#3a1a08" strokeWidth={3} strokeLinecap="round" style={{ opacity: marks }} />
       {/* 皮と繊維の線 */}
@@ -624,29 +767,30 @@ function Momo({ draw, fill, grilled, season, chosen }: { draw: MotionValue<numbe
       <motion.path d="M-46,-4 C-40,4 -38,10 -42,18 M44,-6 C40,2 40,10 46,16" fill="none" stroke="#8a4a3c" strokeOpacity={0.45} strokeWidth={1} style={{ pathLength: draw }} />
       <motion.path d="M-20,-8 C-6,-2 10,-4 22,-10" fill="none" stroke="#8a4a3c" strokeOpacity={0.4} strokeWidth={1} style={{ pathLength: draw }} />
       {/* たれの照り */}
-      <motion.path d="M-34,-30 C-18,-38 4,-38 22,-34" fill="none" stroke="#fff1d0" strokeWidth={3} strokeLinecap="round" style={{ opacity: isTare ? shine : 0 }} />
-      <Salt shio={isTare ? null : season} spread={46} />
+      <motion.path d="M-34,-30 C-18,-38 4,-38 22,-34" fill="none" stroke="#fff1d0" strokeWidth={3} strokeLinecap="round" style={{ opacity: isTare ? shine : zero }} />
+      <Salt shio={isTare ? null : shio} spread={46} />
     </g>
   );
 }
 
-function Negi({ draw, fill, grilled, season, chosen }: { draw: MotionValue<number>; fill: MotionValue<number> } & Layers) {
+function Negi({ draw, fill, grilled, tare, shio, chosen }: { draw: MotionValue<number>; fill: MotionValue<number> } & Layers) {
   const grilledOpacity = useTransform(grilled, [0, 1], [0, 0.45]);
   const charOpacity = useTransform(grilled, [0.5, 1], [0, 0.75]);
-  const tareOpacity = useTransform(season, [0, 1], [0, 0.55]);
+  const tareOpacity = useTransform(tare, [0, 1], [0, 0.55]);
   const isTare = chosen === "tare";
+  const zero = useMotionValue(0);
   return (
     <g filter="url(#glow)">
       <motion.path d={NEGI_D} fill="url(#negiFill)" stroke={GOLD} strokeWidth={1.6} style={{ pathLength: draw, fillOpacity: fill }} />
       <motion.path d={NEGI_D} fill="#b8863a" style={{ opacity: grilledOpacity }} />
-      <motion.path d={NEGI_D} fill="url(#tareFill)" style={{ opacity: isTare ? tareOpacity : 0 }} />
+      <motion.path d={NEGI_D} fill="url(#tareFill)" style={{ opacity: isTare ? tareOpacity : zero }} />
       {/* 焦げ目 */}
       <motion.path d="M-20,-30 L-14,-22 M4,-32 L10,-24 M-12,22 L-6,30 M14,20 L20,28" stroke="#2a1405" strokeWidth={4} strokeLinecap="round" style={{ opacity: charOpacity }} />
       <motion.ellipse cx={28} cy={0} rx={8} ry={34} fill="none" stroke={GOLD} strokeWidth={1.1} style={{ pathLength: draw }} />
       <motion.ellipse cx={28} cy={0} rx={5} ry={22} fill="none" stroke="#9aa86a" strokeWidth={1} style={{ pathLength: draw }} />
       <motion.ellipse cx={28} cy={0} rx={2.5} ry={10} fill="none" stroke="#9aa86a" strokeWidth={1} style={{ pathLength: draw }} />
       <motion.path d="M-24,-26 L-24,26 M-8,-30 L-8,30 M8,-30 L8,30" stroke="#ffffff" strokeOpacity={0.35} strokeWidth={1} style={{ pathLength: draw }} />
-      <Salt shio={isTare ? null : season} spread={26} />
+      <Salt shio={isTare ? null : shio} spread={26} />
     </g>
   );
 }
@@ -716,7 +860,7 @@ function Caption({
   sub?: React.ReactNode;
 }) {
   return (
-    <motion.div className="pointer-events-none absolute inset-x-0 bottom-[19%] md:bottom-[9%] z-20 px-6 text-center" style={{ opacity }}>
+    <motion.div className="pointer-events-none absolute inset-x-0 bottom-[19%] md:bottom-[5%] z-20 px-6 text-center" style={{ opacity }}>
       <p className="font-serif text-[13px] tracking-[0.4em] text-kinpakuSoft/70">{no}</p>
       <AnimatePresence mode="wait">
         <motion.p
